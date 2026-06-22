@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Schéma interactif — Workflow Lead Nurturing Aushopping</title>
+<style>
+  :root{--tofu:#2563EB;--mofu:#7C3AED;--bofu:#0D9488;--a:#16A34A;--b:#1B4DB8;--c:#E08600;
+    --win:#B7791F;--term:#64748B;--ink:#1e293b;--muted:#64748b;--line:#d3dbe6;--bg:#eef2f7;--accent:#1B4DB8;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto;padding:30px 20px 80px}
+  header h1{font-size:29px;margin:0 0 4px;color:var(--accent);letter-spacing:-.4px}
+  header p{margin:0;color:var(--muted);font-size:14.5px}
+  .ctx{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 20px;margin:18px 0;box-shadow:0 1px 3px rgba(0,0,0,.05);font-size:14px}
+  .ctx strong{color:var(--accent)}
+  .hintbar{display:flex;align-items:center;gap:10px;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;
+    border-radius:12px;padding:11px 16px;margin:14px 0;font-size:14px;font-weight:600}
+  .hintbar .ic{font-size:18px}
+
+  .legend{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 6px}
+  .lchip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+  .lsw{width:11px;height:11px;border-radius:3px}
+  .scorebar{background:#0E2E6E;color:#fff;border-radius:12px;padding:11px 18px;margin:8px 0 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13.5px}
+  .scorebar b{color:#FFD479}
+  .scorebar .sp2{background:rgba(255,255,255,.16);border-radius:999px;padding:3px 11px;font-weight:700;font-size:12.5px}
+
+  .diagram{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;overflow-x:auto;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  svg{display:block;min-width:1000px;width:100%;height:auto}
+  .edge{fill:none;stroke:#94a3b8;stroke-width:2.2;opacity:.6}
+  .elabel{font-size:11px;fill:#475569;font-weight:600}
+  .node{cursor:pointer}
+  .node rect{transition:filter .15s, stroke-width .15s}
+  .node:hover rect{filter:drop-shadow(0 5px 14px rgba(27,77,184,.30));stroke-width:3.4}
+  .node.on rect{stroke-width:4 !important;filter:drop-shadow(0 6px 16px rgba(27,77,184,.40))}
+  .node .ttl{font-size:13px;font-weight:800;fill:#0f172a;pointer-events:none}
+  .node .sub{font-size:11px;fill:#475569;pointer-events:none}
+  .pill{font-size:10px;font-weight:800;letter-spacing:.4px;pointer-events:none}
+  .scoretag{font-size:10px;font-weight:800;pointer-events:none}
+  .tap{font-size:10px;font-weight:700;fill:#94a3b8;pointer-events:none}
+
+  /* ---- Modal card ---- */
+  .backdrop{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .backdrop.show{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:660px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.35);position:relative}
+  .m-head{padding:16px 50px 16px 22px;color:#fff;position:sticky;top:0;z-index:2}
+  .m-pill{font-size:11px;font-weight:800;letter-spacing:.6px;opacity:.92;text-transform:uppercase}
+  .m-title{font-size:19px;font-weight:800;margin-top:2px}
+  .m-scores{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+  .m-scores .sp{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);color:#fff;font-weight:700;font-size:11.5px;border-radius:999px;padding:2px 10px}
+  .m-close{position:absolute;top:13px;right:14px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.22);
+    color:#fff;font-size:17px;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center}
+  .m-close:hover{background:rgba(255,255,255,.35)}
+  .m-body{padding:18px 22px}
+  .m-entry{font-size:12.5px;color:var(--muted);font-style:italic;margin:0 0 12px;border-bottom:1px dashed #e2e8f0;padding-bottom:10px}
+  .cintro{font-size:13.5px;color:#334155;margin:0 0 14px}
+  .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  @media(max-width:620px){.pgrid{grid-template-columns:1fr}}
+  .pbox{border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:#f8fafc}
+  .pbox h4{margin:0 0 10px;font-size:13.5px;display:flex;align-items:center;gap:8px;color:#0f172a}
+  .ptag{font-size:10px;font-weight:800;letter-spacing:.4px;padding:3px 9px;border-radius:999px;color:#fff}
+  .field{margin:0 0 10px}
+  .field .k{display:block;font-weight:800;color:var(--accent);font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+  .field .v{font-size:13px;color:#1e293b}
+  .subjbox{background:#eef2ff;border:1px dashed #c7d2fe;border-radius:7px;padding:6px 10px;font-style:italic;color:#3730a3;font-size:12.5px}
+  .cmeta{margin-top:14px;background:#f1f5f9;border-radius:10px;padding:10px 13px;font-size:12.5px;color:#334155}
+  .cmeta .sp{display:inline-block;background:var(--accent);color:#fff;font-weight:700;font-size:11px;border-radius:999px;padding:2px 9px;margin-right:5px}
+  .navhint{font-size:12px;color:var(--muted);margin-top:14px;text-align:center}
+
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden;font-size:14px;margin-top:6px}
+  th{background:var(--accent);color:#fff;text-align:left;padding:10px 14px;font-size:13px}
+  td{padding:9px 14px;border-top:1px solid #e2e8f0}
+  tr:nth-child(even) td{background:#f8fafc}
+  .pts{font-weight:800;color:var(--accent)}
+  h2{font-size:20px;margin:30px 0 12px;color:var(--ink);display:flex;align-items:center;gap:9px}
+  h2 .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+  .note{font-size:13px;color:var(--muted);margin-top:9px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Schéma interactif — Workflow Lead Nurturing Aushopping</h1>
+    <p>Cliquez une étape du schéma pour afficher sa carte détaillée (contenu + scoring)</p>
+  </header>
+
+  <div class="ctx"><strong>Principe.</strong> Après l'email de bienvenue, le parcours se divise selon le comportement observé
+  (ouverture oui/non, clic oui/non) en trois branches — <strong>Engagé</strong>, <strong>Intéressé</strong>, <strong>Dormant</strong> —
+  qui <strong>convergent en phase MOFU</strong>. La conversion mesurable est l'<strong>inscription à un événement</strong>.</div>
+
+  <div class="hintbar"><span class="ic">👆</span> Chaque bloc du schéma est cliquable : cliquez pour ouvrir sa carte (thème, objet d'email, contenu, objectif, CTA — segmentés Sophie / Erwan).</div>
+
+  <div class="legend">
+    <span class="lchip"><span class="lsw" style="background:#2563EB"></span>TOFU</span>
+    <span class="lchip"><span class="lsw" style="background:#16A34A"></span>A · Engagé</span>
+    <span class="lchip"><span class="lsw" style="background:#1B4DB8"></span>B · Intéressé</span>
+    <span class="lchip"><span class="lsw" style="background:#E08600"></span>C · Dormant</span>
+    <span class="lchip"><span class="lsw" style="background:#7C3AED"></span>MOFU · convergence</span>
+    <span class="lchip"><span class="lsw" style="background:#0D9488"></span>BOFU · conversion</span>
+  </div>
+  <div class="scorebar"><b>Scoring :</b>
+    <span class="sp2">Ouverture +10</span><span class="sp2">Clic +20</span>
+    <span class="sp2">Visite landing +30</span><span class="sp2">Inscription +50</span>
+    <span style="opacity:.85">Seuils : froid &lt; 30 · tiède 30–59 · chaud ≥ 60 → BOFU</span>
+  </div>
+
+  <div class="diagram">
+    <svg id="svg" viewBox="0 0 1180 1010" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#94a3b8"></path>
+        </marker>
+      </defs>
+      <g id="edges"></g>
+      <g id="nodes"></g>
+    </svg>
+  </div>
+
+  <h2><span class="dot"></span>Barème de lead scoring</h2>
+  <table>
+    <thead><tr><th style="width:55%">Action du contact</th><th>Points</th><th>Signal</th></tr></thead>
+    <tbody>
+      <tr><td>Ouverture d'un email</td><td class="pts">+10</td><td>Attention captée</td></tr>
+      <tr><td>Clic sur un contenu / un événement</td><td class="pts">+20</td><td>Intérêt confirmé</td></tr>
+      <tr><td>Visite de la landing page d'inscription</td><td class="pts">+30</td><td>Intention forte</td></tr>
+      <tr><td><strong>Inscription à un événement = conversion</strong></td><td class="pts">+50</td><td>Lead chaud · visiteur intentionnel</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Seuils de température : <strong>Froid</strong> &lt; 30 · <strong>Tiède</strong> 30–59 ·
+  <strong>Chaud</strong> ≥ 60. Un score ≥ 60 déclenche le passage prioritaire en BOFU.</p>
+</div>
+
+<!-- Modal -->
+<div class="backdrop" id="backdrop">
+  <div class="modal" id="modal">
+    <button class="m-close" id="mclose" aria-label="Fermer">✕</button>
+    <div class="m-head" id="mhead"></div>
+    <div class="m-body" id="mbody"></div>
+  </div>
+</div>
+
+<script>
+const PHASE = {
+  trigger:{c:'#475569',p:'DÉCLENCHEUR'}, tofu:{c:'#2563EB',p:'TOFU'},
+  branchA:{c:'#16A34A',p:'BRANCHE A · ENGAGÉ'}, branchB:{c:'#1B4DB8',p:'BRANCHE B · INTÉRESSÉ'},
+  branchC:{c:'#E08600',p:'BRANCHE C · DORMANT'}, mofu:{c:'#7C3AED',p:'MOFU · CONVERGENCE'},
+  bofu:{c:'#0D9488',p:'BOFU · CONVERSION'}, win:{c:'#B7791F',p:'CONVERSION'}, term:{c:'#64748B',p:'SORTIE'}
+};
+const N = {
+  trigger:{x:455,y:14,w:270,h:64,phase:'trigger',ttl:'Inscription newsletter',sub:'Double opt-in validé · score 0',sc:''},
+  e1:{x:445,y:108,w:290,h:64,phase:'tofu',ttl:'E1 · Email de bienvenue',sub:'Présentation + collecte préférences',sc:'+10 / +20'},
+  e1bis:{x:840,y:108,w:300,h:64,phase:'tofu',ttl:'E1 bis · Relance (J+3)',sub:'Objet alternatif · test A/B',sc:'+10'},
+  aNode:{x:30,y:250,w:300,h:80,phase:'branchA',ttl:'A · ENGAGÉ — E2-A',sub:'Contenu premium + teasing prioritaire',sc:'+10 / +20'},
+  bNode:{x:440,y:250,w:300,h:80,phase:'branchB',ttl:'B · INTÉRESSÉ — E2-B',sub:'Contenu éducatif lifestyle',sc:'+10 / +20'},
+  cNode:{x:840,y:250,w:300,h:80,phase:'branchC',ttl:'C · DORMANT — E2-C',sub:'Email de réengagement',sc:'+10'},
+  c3:{x:840,y:374,w:300,h:70,phase:'branchC',ttl:'E3-C · Dernier email + SMS',sub:'Tentative de réactivation',sc:'+10'},
+  sleep:{x:840,y:488,w:300,h:64,phase:'term',ttl:'💤 Mise en sommeil',sub:'Exclusion temporaire · RGPD',sc:''},
+  mofu:{x:285,y:584,w:610,h:78,phase:'mofu',ttl:'MOFU · Teasing événement — CONVERGENCE',sub:'Branches actives réunies · segmenté Sophie / Erwan',sc:'+10 / +20'},
+  bofu1:{x:355,y:704,w:470,h:66,phase:'bofu',ttl:'BOFU · Invitation à s\u2019inscrire',sub:'CTA « Je réserve ma place »',sc:'+30 / +50'},
+  converted:{x:90,y:828,w:430,h:82,phase:'win',ttl:'🎯 CONVERSION',sub:'Inscription validée · lead chaud',sc:'+50'},
+  bofu2:{x:730,y:812,w:320,h:66,phase:'bofu',ttl:'BOFU · Relance avant-venue',sub:'+ retargeting Meta Ads (J+3)',sc:'+50'},
+  light:{x:730,y:922,w:320,h:64,phase:'term',ttl:'🔄 Nurturing léger',sub:'Réinjection MOFU · fréquence réduite',sc:''}
+};
+const E = [
+  {pts:[[590,78],[590,108]]},
+  {pts:[[735,140],[840,140]],label:"N'ouvre pas · J+3",lx:787,ly:130},
+  {pts:[[590,172],[590,250]],label:'Ouvre +10 · sans clic',lx:600,ly:212,a:'start'},
+  {pts:[[520,172],[520,216],[180,216],[180,250]],label:'Ouvre +10 · Clic +20',lx:300,ly:208},
+  {pts:[[980,172],[980,230],[660,230],[660,250]],label:'Ouvre +10',lx:880,ly:224},
+  {pts:[[992,172],[992,250]],label:"N'ouvre pas",lx:1002,ly:224,a:'start'},
+  {pts:[[180,330],[180,560],[360,560],[360,584]],label:'Ouvre/Clic +10/+20',lx:188,ly:455,a:'start'},
+  {pts:[[590,330],[590,584]],label:'Ouvre/Clic +10/+20',lx:600,ly:455,a:'start'},
+  {pts:[[900,330],[900,548],[820,548],[820,584]],label:'Ouvre +10',lx:908,ly:430,a:'start'},
+  {pts:[[992,330],[992,374]],label:"N'ouvre pas",lx:1002,ly:354,a:'start'},
+  {pts:[[840,409],[720,409],[720,548],[720,584]],label:'Réagit +10',lx:636,ly:402},
+  {pts:[[992,444],[992,488]],label:'Inactif',lx:1002,ly:468,a:'start'},
+  {pts:[[590,662],[590,704]],label:'Clic CTA · visite LP +30',lx:600,ly:686,a:'start'},
+  {pts:[[450,770],[450,798],[305,798],[305,828]],label:'Inscription +50',lx:300,ly:792},
+  {pts:[[730,770],[730,792],[862,792],[862,812]],label:"Pas d'inscription",lx:802,ly:786},
+  {pts:[[730,846],[520,846]],label:'Inscription +50',lx:625,ly:839},
+  {pts:[[890,878],[890,922]],label:"Pas d'inscription",lx:900,ly:902,a:'start'}
+];
+
+const SOPHIE={tag:"SOPHIE",who:"Sophie · Famille",color:"#DB2777"};
+const ERWAN={tag:"ERWAN",who:"Erwan · Nouveautés",color:"#0891B2"};
+const DETAIL = {
+  trigger:{entry:"Point d'entrée du parcours",single:{
+    theme:"Acquisition du consentement & qualification initiale",
+    canal:"Formulaire site web · landing dédiée · QR code en centre",
+    objet:"Email de validation : « Confirmez votre inscription Aushopping »",
+    contenu:"Double opt-in (RGPD) puis mini-formulaire de préférences : centre de rattachement et univers d'intérêt (famille / mode / food / tech).",
+    objectif:"Entrée propre et conforme dans la base, et première qualification (centre + intérêt déclaré).",
+    cta:"« Je confirme mon inscription »"},
+    meta:"<span class='sp'>Score 0</span> Les préférences déclarées sont la première donnée de segmentation."},
+  e1:{entry:"Reçu par 100 % des inscrits confirmés",single:{
+    theme:"Bienvenue & découverte du centre (TOFU)",
+    objet:"« Bienvenue chez Aushopping [Centre] 👋 votre centre en un coup d'œil »",
+    contenu:"Deux blocs cliquables qui segmentent le contact : ① « Les rendez-vous famille du mois » (→ persona Sophie) · ② « Enseignes & nouveautés à ne pas manquer » (→ persona Erwan). + infos pratiques (horaires, parking, appli).",
+    objectif:"Attirer, éduquer ET segmenter par le clic : l'univers cliqué détermine le persona ; l'ouverture/le clic détermine la branche.",
+    cta:"« Découvrir les rendez-vous famille »  /  « Voir les nouveautés »"},
+    meta:"<span class='sp'>Ouverture +10</span><span class='sp'>Clic +20</span> Le clic oriente la branche (A · Engagé) et le persona."},
+  e1bis:{entry:"Déclenché si E1 n'est pas ouvert (J+3)",single:{
+    theme:"Relance de bienvenue — non-ouvreurs",
+    objet:"Test A/B — A : « Vous avez raté votre bienvenue ? » · B : « [Prénom], [Centre] vous réserve des surprises »",
+    contenu:"Version condensée de l'email 1, objet plus incitatif.",
+    objectif:"Récupérer l'ouverture et réintégrer le contact dans un parcours actif.",
+    cta:"« Je découvre mon centre »"},
+    meta:"<span class='sp'>Ouverture +10</span> Ouvre → branche B. N'ouvre pas → branche C."},
+  aNode:{entry:"A ouvert ET cliqué l'email 1",intro:"Parcours accéléré, contenu premium et teasing prioritaire vers l'événement.",personas:[
+      {...SOPHIE,theme:"Programme famille exclusif",objet:"« [Prénom], votre programme famille du mois à [Centre] »",contenu:"Agenda des ateliers enfants et animations, jeux-concours famille, avant-goût du prochain événement famille.",objectif:"Capitaliser sur l'engagement fort et teaser en priorité l'événement famille.",cta:"« Voir l'agenda famille »"},
+      {...ERWAN,theme:"Avant-première nouveautés & ouvertures",objet:"« [Prénom], en exclu : les ouvertures du mois »",contenu:"Nouvelles enseignes, drops mode/tech, offres flash réservées, teasing de l'opération à venir.",objectif:"Capitaliser sur l'engagement et teaser l'opération nouveautés.",cta:"« Voir les nouveautés »"}],
+    meta:"<span class='sp'>Ouverture +10</span><span class='sp'>Clic +20</span> Parcours le plus court vers la convergence MOFU."},
+  bNode:{entry:"A ouvert sans cliquer (ou a ouvert la relance)",intro:"Nurturing standard, contenu éducatif/inspirationnel pour provoquer le premier clic qualifiant.",personas:[
+      {...SOPHIE,theme:"Inspiration sorties en famille",objet:"« 5 idées de sorties en famille à [Centre] ce week-end »",contenu:"Article-guide lifestyle, idées d'activités, témoignages de familles, mise en avant douce des services.",objectif:"Déclencher un premier clic qualifiant et faire monter le score.",cta:"« Lire le guide »"},
+      {...ERWAN,theme:"Tendances mode & tech",objet:"« Le best-of mode & tech du moment »",contenu:"Sélections tendances, nouveautés inspirationnelles, formats courts orientés découverte.",objectif:"Provoquer le clic qualifiant.",cta:"« Découvrir la sélection »"}],
+    meta:"<span class='sp'>Ouverture +10</span><span class='sp'>Clic +20</span> Un clic ici accélère vers la convergence MOFU."},
+  cNode:{entry:"N'a ouvert ni l'email 1 ni la relance",single:{
+    theme:"Réengagement — « On vous a manqué ? »",
+    objet:"« On ne s'est pas vus depuis un moment… 👀 »",
+    contenu:"Rappel de la valeur (événements, bons plans), incitation douce, lien de gestion des préférences.",
+    objectif:"Réactiver le contact non-ouvreur, ou préparer une mise en sommeil propre.",
+    cta:"« Revenir voir [Centre] »  /  « Gérer mes préférences »"},
+    meta:"<span class='sp'>Ouverture +10</span> Ouvre → réintégration dans le flux MOFU."},
+  c3:{entry:"N'a pas ouvert l'email de réengagement",single:{
+    theme:"Ultime réactivation multicanale",
+    canal:"Email + SMS (si opt-in SMS recueilli)",
+    objet:"Email : « Dernière chance : on garde le contact ? » · SMS : « [Centre] : un dernier bon plan… 👋 [lien] »",
+    contenu:"Message court, bénéfice clair, choix explicite de rester ou non.",
+    objectif:"Dernier signal avant exclusion ; respecter le contact et la délivrabilité.",
+    cta:"« Oui, je reste »"},
+    meta:"<span class='sp'>Réaction +10</span> Réagit → réintégration MOFU. Sinon → mise en sommeil."},
+  sleep:{entry:"Inactif malgré la relance multicanale",single:{
+    theme:"Mise en sommeil — hygiène de base & RGPD",
+    contenu:"Exclusion temporaire de la pression marketing ; conservation des données conforme au RGPD.",
+    objectif:"Préserver la délivrabilité et la santé de la base.",
+    cta:"—"},
+    meta:"Réintégration possible si le contact redevient actif."},
+  mofu:{entry:"Convergence : toutes les branches actives se rejoignent",intro:"Le contenu est segmenté par persona et transforme l'intérêt en intention de visite.",personas:[
+      {...SOPHIE,theme:"Teasing de l'événement famille",objet:"« [Prénom], [Événement famille] arrive à [Centre] 🎈 »",contenu:"Présentation de l'atelier/animation, date, ce que l'enfant va vivre, mention « places limitées ».",objectif:"Transformer l'intérêt en intention : le clic = signal d'intention de visite.",cta:"« Je veux en savoir plus »"},
+      {...ERWAN,theme:"Teasing de l'opération nouveautés",objet:"« [Opération] : soyez parmi les premiers »",contenu:"Présentation de l'opération mode/tech, exclusivités, avantage « early access ».",objectif:"Transformer l'intérêt en intention de visite.",cta:"« Je veux y être »"}],
+    meta:"<span class='sp'>Ouverture +10</span><span class='sp'>Clic +20</span> Le clic mène à la landing d'inscription (+30) en BOFU."},
+  bofu1:{entry:"Score chaud (≥ 60) atteint",intro:"L'invitation à s'inscrire à l'événement, vers une landing page tracée (UTM).",personas:[
+      {...SOPHIE,theme:"Inscription à l'atelier / événement famille",objet:"« Réservez votre place à [Atelier famille] — places limitées »",contenu:"Détails pratiques, bénéfice pour l'enfant, réassurance (gratuit / sur inscription), urgence.",objectif:"Déclencher l'inscription = conversion.",cta:"« Je réserve ma place »"},
+      {...ERWAN,theme:"Inscription à l'avant-première / opération",objet:"« Inscrivez-vous à [Avant-première] — accès prioritaire »",contenu:"Avantages exclusifs, créneau réservé, urgence, preuve sociale.",objectif:"Déclencher l'inscription = conversion.",cta:"« Je m'inscris »"}],
+    meta:"<span class='sp'>Visite landing +30</span><span class='sp'>Inscription +50</span> L'inscription = CONVERSION."},
+  bofu2:{entry:"A visité la landing mais ne s'est pas inscrit",single:{
+    theme:"Relance avant-venue + retargeting",
+    canal:"Email J+3 + retargeting Meta Ads",
+    objet:"« Dernières places pour [Événement] »",
+    contenu:"Rappel de l'événement, urgence renforcée, preuve sociale (« déjà X inscrits »).",
+    objectif:"Récupérer la conversion sur les contacts chauds non encore inscrits.",
+    cta:"« Je m'inscris maintenant »"},
+    meta:"<span class='sp'>Inscription +50</span> Inscription → CONVERSION. Sinon → nurturing léger."},
+  converted:{entry:"Inscription validée",single:{
+    theme:"🎯 Conversion atteinte — visiteur intentionnel inscrit",
+    contenu:"Actions automatiques : email de confirmation + rappel J-1 (drive-to-store) + envoi du billet / QR code.",
+    objectif:"Maximiser la transformation inscription → visite physique en centre.",
+    cta:"Rappel J-1 : « Votre événement, c'est demain 📍 [Centre] »"},
+    meta:"<span class='sp'>Inscription +50</span> Attribution via UTM/CRM ; le QR code en centre fait le pont digital → physique."},
+  light:{entry:"Engagé mais non converti sur cette opération",single:{
+    theme:"🔄 Nurturing léger — réinjection MOFU",
+    contenu:"Contact engagé mais non inscrit sur cette opération, réinjecté à fréquence réduite.",
+    objectif:"Rester présent sans sur-solliciter, en attendant un prochain événement pertinent.",
+    cta:"—"},
+    meta:"Re-déclenchable au prochain cycle d'événement adapté à son persona."}
+};
+
+/* ---- Render diagram ---- */
+const SVGNS='http://www.w3.org/2000/svg';
+function el(tag,attrs){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+const edgesG=document.getElementById('edges'), nodesG=document.getElementById('nodes');
+
+E.forEach(e=>{
+  const d='M'+e.pts.map(p=>p.join(',')).join(' L');
+  edgesG.appendChild(el('path',{d:d,class:'edge','marker-end':'url(#arr)'}));
+  if(e.label){const t=el('text',{x:e.lx,y:e.ly,class:'elabel','text-anchor':e.a||'middle'});t.textContent=e.label;edgesG.appendChild(t);}
+});
+
+for(const id in N){
+  const n=N[id], ph=PHASE[n.phase];
+  const g=el('g',{class:'node',id:'node-'+id});
+  g.appendChild(el('rect',{x:n.x,y:n.y,width:n.w,height:n.h,rx:11,ry:11,fill:'#ffffff',stroke:ph.c,'stroke-width':2.2}));
+  const pill=el('text',{x:n.x+14,y:n.y+19,class:'pill',fill:ph.c});pill.textContent=PHASE[n.phase].p.split(' · ')[0];g.appendChild(pill);
+  const ttl=el('text',{x:n.x+14,y:n.y+40,class:'ttl'});ttl.textContent=n.ttl;g.appendChild(ttl);
+  if(n.sub){const s=el('text',{x:n.x+14,y:n.y+58,class:'sub'});s.textContent=n.sub;g.appendChild(s);}
+  if(n.sc){const sc=el('text',{x:n.x+n.w-12,y:n.y+19,class:'scoretag',fill:ph.c,'text-anchor':'end'});sc.textContent=n.sc;g.appendChild(sc);}
+  const tap=el('text',{x:n.x+n.w-12,y:n.y+n.h-10,class:'tap','text-anchor':'end'});tap.textContent='cliquer ▸';g.appendChild(tap);
+  g.addEventListener('click',()=>openModal(id));
+  nodesG.appendChild(g);
+}
+
+/* ---- Modal ---- */
+function fld(k,v){return '<div class="field"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>';}
+function subjField(label,v){return '<div class="field"><span class="k">'+label+'</span><div class="subjbox">'+v+'</div></div>';}
+function pbox(p){return '<div class="pbox"><h4><span class="ptag" style="background:'+p.color+'">'+p.tag+'</span>'+p.who+'</h4>'+
+  fld('Thème',p.theme)+subjField('Objet d\u2019email',p.objet)+fld('Contenu',p.contenu)+fld('Objectif',p.objectif)+fld('CTA',p.cta)+'</div>';}
+function sbox(s){let h=fld('Thème',s.theme);if(s.canal)h+=fld('Canal',s.canal);if(s.objet)h+=subjField('Objet',s.objet);
+  h+=fld('Contenu',s.contenu)+fld('Objectif',s.objectif);if(s.cta)h+=fld('CTA',s.cta);return h;}
+
+const backdrop=document.getElementById('backdrop');
+function openModal(id){
+  const d=DETAIL[id],n=N[id],ph=PHASE[n.phase];if(!d)return;
+  document.querySelectorAll('.node').forEach(g=>g.classList.remove('on'));
+  document.getElementById('node-'+id).classList.add('on');
+  const scores=(n.sc?n.sc.split(' / '):[]).map(s=>'<span class="sp">'+(s.indexOf('+')===0?s:'+'+s)+'</span>').join('');
+  document.getElementById('mhead').style.background=ph.c;
+  document.getElementById('mhead').innerHTML='<div class="m-pill">'+ph.p+'</div><div class="m-title">'+n.ttl+'</div>'+(scores?'<div class="m-scores">'+scores+'</div>':'');
+  let body='<div class="m-entry">Entrée : '+d.entry+'</div>';
+  if(d.intro)body+='<p class="cintro">'+d.intro+'</p>';
+  if(d.personas)body+='<div class="pgrid">'+d.personas.map(pbox).join('')+'</div>';
+  if(d.single)body+='<div>'+sbox(d.single)+'</div>';
+  if(d.meta)body+='<div class="cmeta">'+d.meta+'</div>';
+  body+='<p class="navhint">Cliquez en dehors de la carte ou sur ✕ pour fermer, puis explorez une autre étape.</p>';
+  document.getElementById('mbody').innerHTML=body;
+  backdrop.classList.add('show');
+}
+function closeModal(){backdrop.classList.remove('show');document.querySelectorAll('.node').forEach(g=>g.classList.remove('on'));}
+document.getElementById('mclose').addEventListener('click',closeModal);
+backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</body>
+</html>
